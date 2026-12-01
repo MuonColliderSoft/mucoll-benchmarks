@@ -100,37 +100,17 @@ if [ -z "$k4AT_DIR" ]; then
     return 1
 fi
 
-# MAIA builds the ACTS tracking geometry from the compact description and needs
-# no prebuilt TGeo. MuColl and MuSIC still use the older tracking config that
-# reads the TGeo (.root) and its subdetector description (.json).
-if [[ "$GEOM_TYPE" != "MAIA" ]]; then
-    if [[ "$GEOM_TYPE" == "MuColl" ]]; then
-        START_NAME="${GEOM_NAME%%.*}"
-    else
-        START_NAME="${GEOM_NAME}"
-    fi
-
-    if [ ! -f "$k4AT_DIR/${START_NAME}.root" ]; then
-        _mucoll_box_error "TGeo file not found for" "$GEOM_NAME"
-        return 1
-    fi
-
-    if [ ! -f "$k4AT_DIR/${START_NAME}.json" ]; then
-        _mucoll_box_error "Subdetector JSON file not found for" "$GEOM_NAME"
-        return 1
-    fi
-
-    export MUCOLL_TGEO="$k4AT_DIR/${START_NAME}.root"
-    export MUCOLL_TGEO_DESC="$k4AT_DIR/${START_NAME}.json"
-fi
-
-if [[ "$GEOM_TYPE" == "MAIA" ]]; then
-    MATMAP_PATH="$k4AT_DIR/MAIA_v0_material.json"
+# k4ActsTracking builds the tracking geometry from the compact description and
+# only supports gen3 material maps. Each detector concept ships one named
+# <geometry>_gen3_material_map.json.zst in the k4ActsTracking data directory.
+if [[ "$GEOM_TYPE" == "MuColl" ]]; then
+    MATMAP_NAME="${GEOM_NAME%%.*}"
 else
-    MATMAP_PATH="$k4AT_DIR/material-maps.json"
+    MATMAP_NAME="${GEOM_NAME}"
 fi
+MATMAP_PATH="$k4AT_DIR/${MATMAP_NAME}_gen3_material_map.json.zst"
 if [ ! -f "$MATMAP_PATH" ]; then
-    _mucoll_box_error "Material map file not found" "$(basename "$MATMAP_PATH")"
+    _mucoll_box_error "Gen3 material map not found" "$(basename "$MATMAP_PATH")"
     return 1
 fi
 
@@ -150,9 +130,6 @@ _mucoll_center_line "Setting Muon Collider configuration"
 echo "   ├──────────────────────────────────────────────────────────────────────┤"
 
 vars=(MUCOLL_GEOM_NAME MUCOLL_CONFIG_NAME MUCOLL_CONFIG MUCOLL_GEO MUCOLL_MATMAP)
-if [[ "$GEOM_TYPE" != "MAIA" ]]; then
-    vars+=(MUCOLL_TGEO MUCOLL_TGEO_DESC)
-fi
 maxlen=0
 for var in "${vars[@]}"; do
     len=${#var}

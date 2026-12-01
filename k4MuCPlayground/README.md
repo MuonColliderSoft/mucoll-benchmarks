@@ -72,7 +72,7 @@ k4run "$MUCOLL_CONFIG/$MUCOLL_CONFIG_NAME/reco_steer.py"
 The Simulation, Digitization, and Reconstruction steps all use environment variables for the geometry:
 
 - `MUCOLL_GEO` (Sim, Digi, Reco)
-- `MUCOLL_GEOM_NAME`, `MUCOLL_MATMAP`, `MUCOLL_TGEO`, `MUCOLL_TGEO_DESC` (Reco)
+- `MUCOLL_GEOM_NAME`, `MUCOLL_MATMAP` (Reco; the gen3 material map `<geometry>_gen3_material_map.json.zst`)
 
 These are set by the setup script. Point them elsewhere if you wish.
 
